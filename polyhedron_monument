@@ -1,0 +1,111 @@
+import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+  75,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  1000
+);
+camera.position.y = 250;
+camera.position.z = 450;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setClearColor(0x112233);
+document.body.appendChild(renderer.domElement);
+
+const bottomSize = 27.5;   
+const topSize = 17;
+const towerHeight = 500;
+const roofHeight = 55; 
+
+const vertices = new Float32Array([
+  // Bottom square (indices 0–3) – open bottom
+  -bottomSize, 0, -bottomSize,     // 0
+  -bottomSize, 0,  bottomSize,     // 1
+   bottomSize, 0,  bottomSize,     // 2
+   bottomSize, 0, -bottomSize,     // 3
+  // Top square of tower / base of pyramid (indices 4–7)
+  -topSize, towerHeight, -topSize, // 4
+  -topSize, towerHeight,  topSize, // 5
+   topSize, towerHeight,  topSize, // 6
+   topSize, towerHeight, -topSize, // 7
+   0, towerHeight + roofHeight, 0   // 8
+]);
+
+// 4 × side walls (each quadrilaterals → 2 triangles)
+const indices = [
+  0, 1, 5,
+  0, 5, 4,
+
+  1, 2, 6,
+  1, 6, 5,
+
+  2, 3, 7,
+  2, 7, 6,
+
+  3, 0, 4,
+  3, 4, 7,
+  //pyramid
+  4, 5, 8,
+  5, 6, 8,
+  6, 7, 8,
+  7, 4, 8
+];
+var geometry = new THREE.BufferGeometry();
+geometry.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+geometry.setIndex(indices);
+geometry.computeVertexNormals();
+geometry = geometry.toNonIndexed();
+const colors = new Float32Array(24 * 3)
+geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+new THREE.Color(0xff4444).toArray(colors, 0*9 + 0); // Coral Red
+new THREE.Color(0xff4444).toArray(colors, 0*9 + 3);
+new THREE.Color(0xff4444).toArray(colors, 0*9 + 6);
+
+new THREE.Color('orange').toArray(colors, 1*9 + 0); // Orange
+new THREE.Color('orange').toArray(colors, 1*9 + 3);
+new THREE.Color('orange').toArray(colors, 1*9 + 6);
+
+new THREE.Color().setRGB(0.0, 0.0, 1.0).toArray(colors, 2*9 + 0); // Teal
+new THREE.Color().setRGB(0.0, 0.0, 1.0).toArray(colors, 2*9 + 3);
+new THREE.Color().setRGB(0.0, 0.0, 1.0).toArray(colors, 2*9 + 6);
+
+new THREE.Color().setRGB(0.5, 1.0, 0.3).toArray(colors, 3*9 + 0); // Purple
+new THREE.Color().setRGB(0.5, 1.0, 0.3).toArray(colors, 3*9 + 3);
+new THREE.Color().setRGB(0.5, 1.0, 0.3).toArray(colors, 3*9 + 6);
+
+new THREE.Color(0x00cc99).toArray(colors, 4*9 + 0); //Caribbean Green
+new THREE.Color(0x00cc99).toArray(colors, 4*9 + 3);
+new THREE.Color(0x00cc99).toArray(colors, 4*9 + 6);
+
+new THREE.Color('deepskyblue').toArray(colors, 5*9 + 0); // Deep Sky Blue
+new THREE.Color('deepskyblue').toArray(colors, 5*9 + 3);
+new THREE.Color('deepskyblue').toArray(colors, 5*9 + 6);
+
+new THREE.Color().setRGB(0.6, 0.1, 0.9).toArray(colors, 6*9 + 0); //Lime
+new THREE.Color().setRGB(0.6, 0.1, 0.9).toArray(colors, 6*9 + 3);
+new THREE.Color().setRGB(0.6, 0.1, 0.9).toArray(colors, 6*9 + 6);
+
+new THREE.Color().setRGB(0.8, 0.1, 0.2).toArray(colors, 7*9 + 0); // Pink
+new THREE.Color().setRGB(0.8, 0.1, 0.2).toArray(colors, 7*9 + 3);
+new THREE.Color().setRGB(0.8, 0.1, 0.2).toArray(colors, 7*9 + 6);
+const material = new THREE.MeshBasicMaterial( {vertexColors: true} );
+const polyhedron = new THREE.Mesh(geometry, material);
+scene.add(polyhedron);
+
+function animate() {
+  requestAnimationFrame(animate);
+  polyhedron.rotation.y += 0.01;
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
