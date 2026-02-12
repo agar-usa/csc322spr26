@@ -1,0 +1,29 @@
+//<script src="https://cdnjs.cloudflare.com/ajax/libs/jsxgraph/1.11.1/jsxgraphcore.js"></script>
+//<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.180.0/three.tsl.js"></script>
+// Both in html portion
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+  75,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  1000
+);
+camera.position.z = 30;
+
+const renderer = new THREE.WebGLRenderer();
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const material = new THREE.LineBasicMaterial({ color: 0x0000ff });
+
+functionPlot({
+  target: '#myFunction',
+  data: [{ fn: 'x^{2}+y^{2})^{2}=4(x^{2}-y^{2}', color: 'red' }],
+  grid: true,
+  xAxis: { domain: [-10, 10] },
+  yAxis: { domain: [-10, 10] }
+});   
+
+return functionPlot(myFunction);
